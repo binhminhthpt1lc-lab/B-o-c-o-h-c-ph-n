@@ -1,25 +1,17 @@
-"""Quản lý chi tiêu cá nhân - Chủ đề 5.1 (Tkinter) + 5.3 (SQLite) - bản tối ưu.
-Cấu trúc:
-  - Hàm kiểm tra dữ liệu (thuần Python, không phụ thuộc giao diện)
-  - KhoDuLieu : toàn bộ thao tác SQLite
-  - UngDung   : giao diện Tkinter, chỉ gọi KhoDuLieu và các hàm kiểm tra
-"""
 import sqlite3
 import tkinter as tk
 from datetime import date, datetime
 from pathlib import Path
 from tkinter import messagebox, ttk
 DANH_MUC = ["Ăn uống", "Đi lại", "Học tập", "Giải trí", "Mua sắm", "Nhà trọ", "Khác"]
-# Tệp CSDL luôn nằm cạnh file mã, không phụ thuộc thư mục đang chạy lệnh
 DB_FILE = Path(__file__).with_name("chitieu.db")
 TIEN_TOI_DA = 10**12
-# Kiểu xem -> (định dạng strptime, số ký tự của chuỗi ISO, mẫu hiển thị)
 KIEU_XEM = {
     "Ngày": ("%Y-%m-%d", 10, "YYYY-MM-DD"),
     "Tháng": ("%Y-%m", 7, "YYYY-MM"),
     "Năm": ("%Y", 4, "YYYY"),
 }
-# ---------- Kiểm tra dữ liệu ----------
+#Kiểm tra dữ liệu
 class LoiNhap(ValueError):
     """Dữ liệu người dùng nhập không hợp lệ (thông điệp dùng để hiện cho người dùng)."""
 def chuan_hoa_ky(kieu, text, thong_diep=None):
@@ -39,7 +31,7 @@ def doc_so_tien(text):
     if not (s.isascii() and s.isdecimal()) or not 0 < int(s) <= TIEN_TOI_DA:
         raise LoiNhap("Số tiền phải là số nguyên dương (tối đa 1.000.000.000.000)")
     return int(s)
-# ---------- SQLite ----------
+#SQLite
 class KhoDuLieu:
     def __init__(self, duong_dan=DB_FILE):
         self.conn = sqlite3.connect(duong_dan)
@@ -85,7 +77,7 @@ class KhoDuLieu:
         self._chay("DELETE FROM chitieu WHERE id=?", (id_,))
     def dong(self):
         self.conn.close()
-# ---------- Giao diện ----------
+#Giao diện
 class UngDung:
     def __init__(self, kho):
         self.kho = kho
@@ -99,7 +91,7 @@ class UngDung:
         self._dung_bo_loc()
         self._dung_bang()
         self.tai_bang()
-    # -- dựng giao diện --
+    #dựng giao diện
     def _dung_form(self):
         f = tk.LabelFrame(self.root, text="Nhập khoản chi", padx=10, pady=10)
         f.pack(fill="x", padx=10, pady=8)
@@ -155,7 +147,7 @@ class UngDung:
 
         self.lb_tong = tk.Label(self.root, font=("Arial", 13, "bold"), fg="red")
         self.lb_tong.pack(pady=(0, 8))
-    # -- tiện ích --
+    #tiện ích
     @staticmethod
     def dat_text(o, noi_dung):
         o.config(state="normal")  # Entry đang bị khóa sẽ bỏ qua insert/delete
@@ -175,7 +167,7 @@ class UngDung:
         except LoiNhap as e:
             messagebox.showerror("Lỗi", str(e))
             return None
-    # -- bộ lọc --
+    #bộ lọc
     def doi_kieu(self, _=None):
         """Đổi kiểu xem: tự điền ô lọc bằng kỳ hiện tại; 'Tất cả' thì khóa ô lọc."""
         kieu = self.cb_kieu.get()
@@ -196,7 +188,7 @@ class UngDung:
         if kieu != "Tất cả":
             self.dat_text(self.e_loc, self.ky)  # hiện lại dạng đã chuẩn hóa
         self.tai_bang()
-    # -- hiển thị --
+    #hiển thị
     def tai_bang(self):
         self.tree.delete(*self.tree.get_children())
         for id_, ngay, dm, mota, tien in self.kho.danh_sach(self.ky):
@@ -216,7 +208,7 @@ class UngDung:
                 self.cb_dm.set(dm)
                 self.dat_text(self.e_mota, mota)
                 self.dat_text(self.e_tien, str(tien))
-    # -- thao tác dữ liệu --
+    #thao tác dữ liệu
     def them(self):
         d = self.doc_o_nhap()
         if d:
