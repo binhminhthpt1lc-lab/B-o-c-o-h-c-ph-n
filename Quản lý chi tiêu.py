@@ -42,9 +42,6 @@ class KhoDuLieu:
             return self.conn.execute(lenh, tham_so).fetchall()
     @staticmethod
     def _loc(ky):
-        """Điều kiện lọc theo tiền tố ngày bằng khoảng [ky, ky+1) thay cho LIKE.
-        Không bị ký tự đại diện % và _ làm sai kết quả, và tận dụng được chỉ mục.
-        """
         if not ky:
             return "", ()
         return " WHERE ngay >= ? AND ngay < ?", (ky, ky[:-1] + chr(ord(ky[-1]) + 1))
