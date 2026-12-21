@@ -21,7 +21,6 @@ def chuan_hoa_ky(kieu, text, thong_diep=None):
         raise LoiNhap(thong_diep or f"Ô lọc kiểu '{kieu}' phải đúng dạng {hien_thi}") from None
     return d.isoformat()[:do_dai]  # isoformat luôn đệm số 0, năm đủ 4 chữ số
 def doc_so_tien(text):
-    """Đổi chuỗi sang số nguyên dương; chấp nhận dấu . , và khoảng trắng ngăn cách nghìn."""
     s = text.strip().replace(".", "").replace(",", "").replace(" ", "")
     # isascii() loại các ký tự như '²' mà isdecimal/isdigit có thể chấp nhận
     if not (s.isascii() and s.isdecimal()) or not 0 < int(s) <= TIEN_TOI_DA:
