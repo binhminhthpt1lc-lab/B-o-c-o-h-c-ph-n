@@ -13,7 +13,11 @@ KIEU_XEM = {
 }
 #Kiểm tra dữ liệu
 class LoiNhap(ValueError):
+    """Dữ liệu người dùng nhập không hợp lệ (thông điệp dùng để hiện cho người dùng)."""
 def chuan_hoa_ky(kieu, text, thong_diep=None):
+    """Kiểm tra và chuẩn hóa chuỗi ngày/tháng/năm về dạng ISO có đệm số 0.
+    '2026-2-5' -> '2026-02-05'. Sai định dạng hoặc ngày không tồn tại -> LoiNhap.
+    """
     mau, do_dai, hien_thi = KIEU_XEM[kieu]
     try:
         d = datetime.strptime(text.strip(), mau)
@@ -21,6 +25,7 @@ def chuan_hoa_ky(kieu, text, thong_diep=None):
         raise LoiNhap(thong_diep or f"Ô lọc kiểu '{kieu}' phải đúng dạng {hien_thi}") from None
     return d.isoformat()[:do_dai]  # isoformat luôn đệm số 0, năm đủ 4 chữ số
 def doc_so_tien(text):
+    """Đổi chuỗi sang số nguyên dương; chấp nhận dấu . , và khoảng trắng ngăn cách nghìn."""
     s = text.strip().replace(".", "").replace(",", "").replace(" ", "")
     # isascii() loại các ký tự như '²' mà isdecimal/isdigit có thể chấp nhận
     if not (s.isascii() and s.isdecimal()) or not 0 < int(s) <= TIEN_TOI_DA:
@@ -42,6 +47,9 @@ class KhoDuLieu:
             return self.conn.execute(lenh, tham_so).fetchall()
     @staticmethod
     def _loc(ky):
+        """Điều kiện lọc theo tiền tố ngày bằng khoảng [ky, ky+1) thay cho LIKE.
+        Không bị ký tự đại diện % và _ làm sai kết quả, và tận dụng được chỉ mục.
+        """
         if not ky:
             return "", ()
         return " WHERE ngay >= ? AND ngay < ?", (ky, ky[:-1] + chr(ord(ky[-1]) + 1))
@@ -83,7 +91,7 @@ class UngDung:
         self._dung_bo_loc()
         self._dung_bang()
         self.tai_bang()
-    #dựng giao diện
+    # -- dựng giao diện --
     def _dung_form(self):
         f = tk.LabelFrame(self.root, text="Nhập khoản chi", padx=10, pady=10)
         f.pack(fill="x", padx=10, pady=8)
@@ -238,4 +246,4 @@ class UngDung:
 def main():
     UngDung(KhoDuLieu()).chay()
 if __name__ == "__main__":
-    main()
+    main()  
