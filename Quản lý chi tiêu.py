@@ -13,11 +13,7 @@ KIEU_XEM = {
 }
 #Kiểm tra dữ liệu
 class LoiNhap(ValueError):
-    """Dữ liệu người dùng nhập không hợp lệ (thông điệp dùng để hiện cho người dùng)."""
 def chuan_hoa_ky(kieu, text, thong_diep=None):
-    """Kiểm tra và chuẩn hóa chuỗi ngày/tháng/năm về dạng ISO có đệm số 0.
-    '2026-2-5' -> '2026-02-05'. Sai định dạng hoặc ngày không tồn tại -> LoiNhap.
-    """
     mau, do_dai, hien_thi = KIEU_XEM[kieu]
     try:
         d = datetime.strptime(text.strip(), mau)
